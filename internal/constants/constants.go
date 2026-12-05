@@ -27,3 +27,6 @@ const (
 	NodeDiagnosticResourceKind    = "NodeDiagnostic"
 	NodeDiagnosticResourceName    = "nodediagnostics"
 )
+
+// LogCategories are the values accepted by spec.logCapture.categories
+var LogCategories = []string{"Base", "Device", "Networking", "Runtime", "System", "All"}

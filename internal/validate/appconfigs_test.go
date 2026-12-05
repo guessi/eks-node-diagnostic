@@ -66,6 +66,32 @@ func TestAppConfigs(t *testing.T) {
 			false,
 		},
 
+		// categories
+		{
+			"categories valid",
+			func(c types.AppConfigs) types.AppConfigs { c.Categories = []string{"Base", "Networking"}; return c },
+			false,
+		},
+		{
+			"categories invalid",
+			func(c types.AppConfigs) types.AppConfigs { c.Categories = []string{"Base", "Bogus"}; return c },
+			true,
+		},
+		{
+			"categories case sensitive",
+			func(c types.AppConfigs) types.AppConfigs { c.Categories = []string{"base"}; return c },
+			true,
+		},
+		{
+			"node still validates categories",
+			func(c types.AppConfigs) types.AppConfigs {
+				c.DestinationType = "node"
+				c.Categories = []string{"Bogus"}
+				return c
+			},
+			true,
+		},
+
 		// timeout applies to both destination types
 		{
 			"timeout above max",

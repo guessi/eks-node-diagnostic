@@ -5,6 +5,7 @@ type AppConfigs struct {
 	DestinationType string   `yaml:"destinationType,omitempty"`
 	BucketName      string   `yaml:"bucketName,omitempty"`
 	Nodes           []string `yaml:"nodes,omitempty"`
+	Categories      []string `yaml:"categories,omitempty"`
 	ExpiredSeconds  int      `yaml:"expiredSeconds,omitempty"`
 	Timeout         int      `yaml:"timeout,omitempty"` // in seconds
 }

@@ -87,7 +87,7 @@ func Entry() *cli.Command {
 
 			if cfg.DestinationType == constants.DestinationTypeNode {
 				for _, nodeName := range cfg.Nodes {
-					err = k8sclient.Apply(ctx, nodeName, constants.DestinationTypeNode)
+					err = k8sclient.Apply(ctx, nodeName, constants.DestinationTypeNode, cfg.Categories)
 					if err != nil {
 						fmt.Printf("failed to apply nodediagnostic for %s: %s\n", nodeName, err)
 						hasErrors = true
@@ -123,7 +123,7 @@ func Entry() *cli.Command {
 						continue
 					}
 
-					err = k8sclient.Apply(ctx, nodeName, url)
+					err = k8sclient.Apply(ctx, nodeName, url, cfg.Categories)
 					if err != nil {
 						fmt.Printf("failed to apply nodediagnostic for %s: %s\n", nodeName, err)
 						hasErrors = true

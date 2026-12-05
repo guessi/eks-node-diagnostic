@@ -11,7 +11,19 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-func (k *CustomizedClient) Apply(ctx context.Context, node, url string) error {
+func (k *CustomizedClient) Apply(ctx context.Context, node, url string, categories []string) error {
+	logCapture := map[string]interface{}{
+		"destination": url,
+	}
+	if len(categories) > 0 {
+		// unstructured objects only accept []interface{}, not []string
+		cats := make([]interface{}, len(categories))
+		for i, c := range categories {
+			cats[i] = c
+		}
+		logCapture["categories"] = cats
+	}
+
 	// TODO: apply with structured object
 	obj := &unstructured.Unstructured{
 		Object: map[string]interface{}{
@@ -21,9 +33,7 @@ func (k *CustomizedClient) Apply(ctx context.Context, node, url string) error {
 				"name": node,
 			},
 			"spec": map[string]interface{}{
-				"logCapture": map[string]interface{}{
-					"destination": url,
-				},
+				"logCapture": logCapture,
 			},
 		},
 	}

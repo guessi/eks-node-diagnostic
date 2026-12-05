@@ -3,6 +3,8 @@ package validate
 import (
 	"fmt"
 	"regexp"
+	"slices"
+	"strings"
 
 	"github.com/guessi/eks-node-diagnostic/internal/constants"
 	"github.com/guessi/eks-node-diagnostic/internal/types"
@@ -64,6 +66,15 @@ func destinationType(dt string) error {
 	}
 }
 
+func categories(input []string) error {
+	for _, c := range input {
+		if !slices.Contains(constants.LogCategories, c) {
+			return fmt.Errorf("invalid category %q, must be one of %s", c, strings.Join(constants.LogCategories, ", "))
+		}
+	}
+	return nil
+}
+
 func AppConfigs(config types.AppConfigs) error {
 	if err := destinationType(config.DestinationType); err != nil {
 		return err
@@ -77,6 +88,10 @@ func AppConfigs(config types.AppConfigs) error {
 		if err := NodeName(nodeName); err != nil {
 			return err
 		}
+	}
+
+	if err := categories(config.Categories); err != nil {
+		return err
 	}
 
 	// S3-specific validations

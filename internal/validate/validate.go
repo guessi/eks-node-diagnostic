@@ -10,7 +10,8 @@ import (
 	"github.com/guessi/eks-node-diagnostic/internal/types"
 )
 
-// Node name: instance ID (i-[a-f0-9]{17}) or private DNS IP name (ip-{IPv4}.{suffix})
+// Node name: bare instance ID (i-[a-f0-9]{17}), or private DNS name in either
+// IP name (ip-{IPv4}.{suffix}) or resource name (i-[a-f0-9]{17}.{suffix}) format
 // ref: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hostname-types.html#ec2-instance-private-hostnames
 // ref: https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html
 var nodeNameRegexp = regexp.MustCompile(buildNodeNamePattern())
@@ -20,16 +21,17 @@ func buildNodeNamePattern() string {
 	firstOctet := `(25[0-5]|2[0-4]\d|1\d\d|[1-9]\d|[1-9])`
 	ipv4 := firstOctet + `(-` + octet + `){3}`
 
-	regionPrefix := `(af|ap|ca|eu|il|mx|me|sa)`
-	regionDirection := `(east|west|north|south|central|northeast|southeast)`
-	usRegion := `us-(east-[2-9]|west-[1-9])`
+	regionPrefix := `(af|ap|ca|cn|eu|il|mx|me|sa)`
+	regionDirection := `(east|west|north|south|central|northeast|northwest|southeast)`
+	usRegion := `us-(east-[2-9]|west-[1-9]|gov-(east|west)-[1-9])`
 	region := `(` + usRegion + `|` + regionPrefix + `-` + regionDirection + `-[1-9])`
 	dnsSuffix := `\.(ec2\.internal|` + region + `\.compute\.internal)`
 
 	instanceID := `i-[a-f0-9]{17}`
-	privateDNSIP := `ip-` + ipv4 + dnsSuffix
+	ipName := `ip-` + ipv4
+	privateDNSName := `(` + ipName + `|` + instanceID + `)` + dnsSuffix
 
-	return `^(` + instanceID + `|` + privateDNSIP + `)$`
+	return `^(` + instanceID + `|` + privateDNSName + `)$`
 }
 
 func empty(objectType, input string) error {

@@ -1,8 +1,8 @@
 module github.com/guessi/eks-node-diagnostic
 
-go 1.27.0
+go 1.27
 
-toolchain go1.27.3
+toolchain go1.27.4
 
 require (
 	github.com/aws/aws-sdk-go-v2 v1.47.3

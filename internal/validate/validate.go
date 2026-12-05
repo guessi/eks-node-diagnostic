@@ -121,5 +121,12 @@ func AppConfigs(config types.AppConfigs) error {
 		}
 	}
 
+	// Allow 0 for waitTimeout (will use default), otherwise validate range
+	if config.WaitTimeout != 0 {
+		if err := inRange("waitTimeout", config.WaitTimeout, constants.MinWaitTimeout, constants.MaxWaitTimeout); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }

@@ -92,6 +92,23 @@ func TestAppConfigs(t *testing.T) {
 			true,
 		},
 
+		// waitTimeout
+		{
+			"waitTimeout below min",
+			func(c types.AppConfigs) types.AppConfigs { c.WaitTimeout = 29; return c },
+			true,
+		},
+		{
+			"waitTimeout at max boundary",
+			func(c types.AppConfigs) types.AppConfigs { c.WaitTimeout = 1800; return c },
+			false,
+		},
+		{
+			"waitTimeout above max",
+			func(c types.AppConfigs) types.AppConfigs { c.WaitTimeout = 1801; return c },
+			true,
+		},
+
 		// timeout applies to both destination types
 		{
 			"timeout above max",

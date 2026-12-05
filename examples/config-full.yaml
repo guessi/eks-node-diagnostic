@@ -8,6 +8,12 @@ expiredSeconds: 300
 # timeout for operations in seconds (default: 30s)
 # timeout: 30
 
+# wait for log capture result reported by "NodeDiagnostic" status (default: false)
+# wait: true
+
+# timeout for waiting log capture result in seconds (default: 600s)
+# waitTimeout: 600
+
 # destination type could be "s3" or "node"
 # - "node" only available for "Node Monitoring Agent" >= v1.6.1
 destinationType: s3

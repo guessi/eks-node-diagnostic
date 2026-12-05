@@ -18,6 +18,8 @@ categories:
 - Base
 expiredSeconds: 600
 timeout: 60
+wait: true
+waitTimeout: 900
 `
 	want := AppConfigs{
 		BucketRegion:    "us-east-1",
@@ -27,6 +29,8 @@ timeout: 60
 		Categories:      []string{"Base"},
 		ExpiredSeconds:  600,
 		Timeout:         60,
+		Wait:            true,
+		WaitTimeout:     900,
 	}
 
 	var got AppConfigs

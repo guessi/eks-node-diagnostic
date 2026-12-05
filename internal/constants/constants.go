@@ -15,6 +15,15 @@ const (
 	MaxTimeout     = 300 // seconds
 	DefaultTimeout = 30  // seconds
 
+	// Wait for log capture result
+	MinWaitTimeout     = 30   // seconds
+	MaxWaitTimeout     = 1800 // seconds
+	DefaultWaitTimeout = 600  // seconds
+	WaitPollInterval   = 5    // seconds
+
+	// Reason reported by a failed capture in status.captureStatuses[].state.completed.reason
+	CaptureReasonFailure = "Failure"
+
 	// Destination types
 	DestinationTypeS3   = "s3"
 	DestinationTypeNode = "node"

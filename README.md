@@ -75,6 +75,17 @@ How do I collect only specific log categories?
     - Networking
     ```
 
+How do I wait for the log capture result?
+
+* Set `wait: true` in `config.yaml`, it would wait until the result (`Success`, `SuccessWithErrors` or `Failure`) is reported for each node, or until `waitTimeout` is reached (default: 600s, valid range: 30-1800s).
+* Exit code would be non-zero if log capture failed or timed out on any node.
+* It requires `get` permission on `nodediagnostics` in addition to `create`.
+
+    ```yaml
+    wait: true
+    waitTimeout: 600
+    ```
+
 How do I report an issue or submit a feature request?
 
 * Please go for project's [issue page](https://github.com/guessi/eks-node-diagnostic/issues) and describe your idea in detail.

@@ -15,6 +15,7 @@ import (
 	"github.com/guessi/eks-node-diagnostic/internal/version"
 
 	"github.com/urfave/cli/v3"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"sigs.k8s.io/yaml"
 )
 
@@ -60,6 +61,9 @@ func Entry() *cli.Command {
 				return err
 			}
 
+			// Keep the parent context for waiting, which has its own timeout
+			parentCtx := ctx
+
 			// Set timeout with default if not specified
 			timeout := cfg.Timeout
 			if timeout == 0 {
@@ -84,6 +88,7 @@ func Entry() *cli.Command {
 			}
 
 			var hasErrors bool
+			var created []string
 
 			if cfg.DestinationType == constants.DestinationTypeNode {
 				for _, nodeName := range cfg.Nodes {
@@ -93,6 +98,7 @@ func Entry() *cli.Command {
 						hasErrors = true
 					} else {
 						fmt.Printf("nodediagnostic.eks.amazonaws.com/%s created\n", nodeName)
+						created = append(created, nodeName)
 					}
 				}
 			} else {
@@ -129,7 +135,22 @@ func Entry() *cli.Command {
 						hasErrors = true
 					} else {
 						fmt.Printf("nodediagnostic.eks.amazonaws.com/%s created\n", nodeName)
+						created = append(created, nodeName)
 					}
+				}
+			}
+
+			if cfg.Wait && len(created) > 0 {
+				waitTimeout := cfg.WaitTimeout
+				if waitTimeout == 0 {
+					waitTimeout = constants.DefaultWaitTimeout
+				}
+				waitCtx, waitCancel := context.WithTimeout(parentCtx, time.Duration(waitTimeout)*time.Second)
+				defer waitCancel()
+
+				if err := waitForLogCapture(waitCtx, k8sclient, created); err != nil {
+					fmt.Println(err)
+					hasErrors = true
 				}
 			}
 
@@ -139,4 +160,75 @@ func Entry() *cli.Command {
 			return nil
 		},
 	}
+}
+
+// waitForLogCapture polls the NodeDiagnostic of each node until its log capture
+// completes, and returns an error if any of them failed or did not complete in time.
+func waitForLogCapture(ctx context.Context, k8sclient *k8s.CustomizedClient, nodes []string) error {
+	fmt.Printf("waiting for log capture on %d node(s)...\n", len(nodes))
+
+	pending := nodes
+	lastState := map[string]*k8s.CaptureState{}
+	lastErr := map[string]error{}
+	var failed int
+
+	ticker := time.NewTicker(constants.WaitPollInterval * time.Second)
+	defer ticker.Stop()
+
+	for {
+		var remaining []string
+		for _, nodeName := range pending {
+			state, err := k8sclient.LogCaptureState(ctx, nodeName)
+			if err != nil {
+				// NotFound and Forbidden will not recover by retrying
+				if apierrors.IsNotFound(err) || apierrors.IsForbidden(err) {
+					fmt.Printf("failed to get nodediagnostic status for %s: %s\n", nodeName, err)
+					failed++
+					continue
+				}
+				if ctx.Err() == nil {
+					lastErr[nodeName] = err
+				}
+				remaining = append(remaining, nodeName)
+				continue
+			}
+			delete(lastErr, nodeName)
+			lastState[nodeName] = state
+
+			if state == nil || state.Completed == nil {
+				remaining = append(remaining, nodeName)
+				continue
+			}
+			fmt.Printf("nodediagnostic.eks.amazonaws.com/%s %s: %s\n", nodeName, state.Completed.Reason, state.Completed.Message)
+			if state.Completed.Reason == constants.CaptureReasonFailure {
+				failed++
+			}
+		}
+		pending = remaining
+
+		if len(pending) == 0 {
+			break
+		}
+
+		select {
+		case <-ctx.Done():
+			for _, nodeName := range pending {
+				switch {
+				case lastErr[nodeName] != nil:
+					fmt.Printf("nodediagnostic.eks.amazonaws.com/%s timed out, last error: %s\n", nodeName, lastErr[nodeName])
+				case lastState[nodeName] == nil:
+					fmt.Printf("nodediagnostic.eks.amazonaws.com/%s timed out, no status reported, please ensure Node Monitoring Agent is running on the node\n", nodeName)
+				default:
+					fmt.Printf("nodediagnostic.eks.amazonaws.com/%s timed out, log capture is still running\n", nodeName)
+				}
+			}
+			return fmt.Errorf("timed out waiting for log capture on %d node(s)", len(pending))
+		case <-ticker.C:
+		}
+	}
+
+	if failed > 0 {
+		return fmt.Errorf("log capture failed on %d node(s)", failed)
+	}
+	return nil
 }

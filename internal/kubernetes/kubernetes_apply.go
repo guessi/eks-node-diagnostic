@@ -8,7 +8,6 @@ import (
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
-	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 func (k *CustomizedClient) Apply(ctx context.Context, node, url string, categories []string) error {
@@ -37,12 +36,7 @@ func (k *CustomizedClient) Apply(ctx context.Context, node, url string, categori
 			},
 		},
 	}
-	gvr := schema.GroupVersionResource{
-		Group:    constants.NodeDiagnosticResourceGroup,
-		Version:  constants.NodeDiagnosticResourceVersion,
-		Resource: constants.NodeDiagnosticResourceName,
-	}
-	_, err := k.client.Resource(gvr).Create(ctx, obj, metav1.CreateOptions{})
+	_, err := k.client.Resource(nodeDiagnosticGVR).Create(ctx, obj, metav1.CreateOptions{})
 	if errors.IsAlreadyExists(err) {
 		return fmt.Errorf("nodediagnostic %q already exists, please delete it before retrying", node)
 	}

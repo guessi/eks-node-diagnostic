@@ -8,6 +8,8 @@ type AppConfigs struct {
 	Categories      []string `json:"categories,omitempty"`
 	ExpiredSeconds  int      `json:"expiredSeconds,omitempty"`
 	Timeout         int      `json:"timeout,omitempty"` // in seconds
+	Wait            bool     `json:"wait,omitempty"`
+	WaitTimeout     int      `json:"waitTimeout,omitempty"` // in seconds
 }
 
 type PresignUrlPutObjectInput struct {

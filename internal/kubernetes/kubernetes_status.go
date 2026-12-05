@@ -19,9 +19,12 @@ func (k *CustomizedClient) LogCaptureState(ctx context.Context, node string) (*C
 }
 
 func logCaptureState(obj *unstructured.Unstructured) (*CaptureState, error) {
-	var nd nodeDiagnosticStatus
+	var nd NodeDiagnostic
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(obj.Object, &nd); err != nil {
 		return nil, err
+	}
+	if nd.Status == nil {
+		return nil, nil
 	}
 	for _, s := range nd.Status.CaptureStatuses {
 		if s.Type == "Log" {

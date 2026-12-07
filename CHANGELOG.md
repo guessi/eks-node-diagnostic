@@ -1,5 +1,17 @@
 <!-- markdownlint-disable -->
 
+# v1.15.0 / 2026-12-07
+
+* Bump Kubernetes SDK v0.36.7
+* Built with go1.27.4
+* Bump actions/stale@v11
+* Support "categories" for NodeDiagnostic log capture
+* Support waiting for NodeDiagnostic log capture result
+* Support resource-based hostname passing
+* Support China/GovCloud regions hostname passing
+* Apply NodeDiagnostic objects with structured types
+* Fix "region" not being loaded issue
+
 # v1.14.0 / 2026-10-22
 
 * Built with go1.27.3
